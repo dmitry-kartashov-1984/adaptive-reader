@@ -23,6 +23,10 @@ services:
         sync: false
       - key: ANSWER_LOG_PATH
         value: /opt/render/project/src/logs/answers.jsonl
+      - key: NOTIFICATIONS_LOG_PATH
+        value: /opt/render/project/src/logs/notifications.jsonl
+      - key: REDIS_URL
+        sync: false
 
 databases:
   - name: adaptive-reader-db

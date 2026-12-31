@@ -25,6 +25,10 @@ EXPECTED_TABLES = {
     "final_runs",
     "final_questions",
     "final_answers",
+    "content_state",
+    "outbox_events",
+    "notification_deliveries",
+    "sli_minute_buckets",
 }
 
 

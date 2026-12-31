@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Наблюдаемость · Адаптивное чтение{% endblock %}
+{% block content %}
+<div class="container page-container">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Наблюдаемость и очередь уведомлений</h1>
+      <p class="page-subtitle">SLI/SLO, бюджет ошибок, бизнес-метрики и управление DLQ</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-primary" id="obs-refresh" type="button">Обновить</button>
+      <button class="btn" id="obs-process" type="button">Обработать очередь</button>
+    </div>
+  </div>
+  <div class="alert alert-error" id="obs-error" hidden></div>
+  <div id="obs-app" aria-live="polite">
+    <div class="skeleton-card"></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/observability.js"></script>
+{% endblock %}

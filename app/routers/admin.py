@@ -36,6 +36,7 @@ from ..schemas import (
     QuestionUpdate,
 )
 from ..security import hash_secret, normalize_answer
+from ..services.cache import bump_content_version
 from ..services.content import (
     FINAL_QUESTION_COUNT,
     build_admin_structure,
@@ -102,6 +103,9 @@ def _base_questions_count(db: DbSession, chapter_id: int, *, exclude_id: int | N
 
 
 def _commit_or_conflict(db: DbSession, detail: str) -> None:
+    """Фиксирует изменение контента и в той же транзакции повышает версию кеша."""
+
+    bump_content_version(db)
     try:
         db.commit()
     except IntegrityError as exc:

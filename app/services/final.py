@@ -26,6 +26,8 @@ from ..security import normalize_answer, verify_secret
 from ..timeutils import as_utc, utcnow
 from .audit import record_answers
 from .content import FINAL_QUESTION_COUNT, get_chapter_for_read, validate_final_content
+from .metrics import registry
+from .outbox import enqueue_final_test_completed
 from .testing import is_paragraph_complete, load_chapter_attempts
 
 _WORD_RE = re.compile(r"[0-9a-zа-я]+")
@@ -298,6 +300,8 @@ def _finalize_run(
     run.total_count = total_count
     run.correct_ratio = correct_count / total_count if total_count else 0.0
 
+    user = db.get(User, run.user_id)
+    user_login = user.login if user else f"user:{run.user_id}"
     try:
         for question_id, _, given, is_correct in graded:
             db.add(
@@ -309,6 +313,8 @@ def _finalize_run(
                     answered_at=now,
                 )
             )
+        # Событие outbox фиксируется в той же транзакции, что и результат теста.
+        enqueue_final_test_completed(db, run, user_login=user_login)
         db.commit()
     except IntegrityError as exc:
         db.rollback()
@@ -317,8 +323,10 @@ def _finalize_run(
         db.rollback()
         raise
 
-    user = db.get(User, run.user_id)
-    user_login = user.login if user else f"user:{run.user_id}"
+    registry.inc(
+        "adaptive_reading_final_tests_completed_total",
+        {"timed_out": "true" if timed_out else "false"},
+    )
     record_answers(
         [
             {

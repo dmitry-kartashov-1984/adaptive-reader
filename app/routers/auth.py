@@ -14,6 +14,7 @@ from ..errors import DomainError
 from ..models import User
 from ..schemas import LoginRequest, RegisterRequest, TokenResponse, UserOut
 from ..security import generate_login, hash_secret, make_session_token, verify_secret
+from ..services.metrics import registry
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -79,6 +80,7 @@ def register_user(
         db.rollback()
         raise
     db.refresh(user)
+    registry.inc("adaptive_reading_users_registered_total")
     return _token_response(response, user)
 
 

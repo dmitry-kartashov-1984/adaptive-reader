@@ -16,6 +16,7 @@ from ..timeutils import utcnow
 from .audit import record_answers
 from .colors import ratio_to_color
 from .content import validate_final_content
+from .metrics import registry
 
 TERMINAL_STATUSES = ("passed", "gave_up")
 
@@ -356,6 +357,10 @@ def submit_block_attempt(db: Session, user: User, block_id: int, answers: list) 
         db.rollback()
         raise
 
+    registry.inc(
+        "adaptive_reading_paragraph_attempts_total",
+        {"result": "passed" if passed else "failed"},
+    )
     record_answers(
         [
             {
@@ -428,6 +433,7 @@ def give_up_block(db: Session, user: User, block_id: int) -> dict:
         db.rollback()
         raise
 
+    registry.inc("adaptive_reading_blocks_given_up_total")
     attempts_by_block[block.id] = [*attempts, attempt]
     return _result_payload(
         block=block,

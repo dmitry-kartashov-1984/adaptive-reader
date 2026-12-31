@@ -39,6 +39,31 @@ class Settings(BaseSettings):
     pages_default_size: int = Field(default=9, ge=1)
     pages_max_size: int = Field(default=50, ge=1)
 
+    # Кеш (занятие 12): Redis при REDIS_URL, иначе локальный TTL-кеш в памяти.
+    redis_url: str | None = None
+    cache_backend: Literal["auto", "redis", "memory"] = "auto"
+    cache_ttl_seconds: int = Field(default=300, ge=1)
+    cache_key_prefix: str = "ar:cache"
+    force_redis: bool = False
+
+    # Очередь фоновых уведомлений: transactional outbox, повторы, DLQ.
+    outbox_max_attempts: int = Field(default=5, ge=1)
+    outbox_retry_base_seconds: int = Field(default=10, ge=1)
+    outbox_retry_max_seconds: int = Field(default=600, ge=1)
+    outbox_lease_seconds: int = Field(default=60, ge=1)
+    outbox_batch_size: int = Field(default=50, ge=1)
+    notifications_log_path: str = "logs/notifications.jsonl"
+
+    # SLO и окно расчёта (занятие 12).
+    slo_window_days: int = Field(default=28, ge=1)
+    slo_availability_target: float = Field(default=0.999, gt=0.0, le=1.0)
+    slo_latency_ms: int = Field(default=300, ge=1)
+    slo_latency_target: float = Field(default=0.99, gt=0.0, le=1.0)
+    slo_outbox_max_age_seconds: int = Field(default=120, ge=1)
+    slo_delivery_success_target: float = Field(default=0.99, gt=0.0, le=1.0)
+    slo_delivery_within_seconds: int = Field(default=60, ge=1)
+    sli_retention_days: int = Field(default=35, ge=1)
+
 
 @lru_cache
 def get_settings() -> Settings:

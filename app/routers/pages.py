@@ -183,4 +183,22 @@ def admin_page(request: Request):
     return _render(request, "admin.html", user, active="admin")
 
 
+@router.get("/observability", response_class=HTMLResponse)
+def observability_page(request: Request):
+    from ..database import get_session_factory
+
+    with get_session_factory()() as session:
+        user = resolve_user(request, session)
+    if user is None:
+        return _redirect_to_login(request)
+    if not user.is_admin:
+        return _render(
+            request,
+            "403.html",
+            user,
+            message="Раздел доступен только администратору",
+        )
+    return _render(request, "observability.html", user, active="observability")
+
+
 __all__ = ["router", "get_settings"]

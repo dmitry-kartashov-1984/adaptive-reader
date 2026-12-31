@@ -66,8 +66,20 @@ def settings_env(
     """Изолированное окружение и сброс кешей настроек/движков на каждый тест."""
 
     log_path = tmp_path / "answers.jsonl"
+    notifications_log_path = tmp_path / "notifications.jsonl"
+    external_redis = os.environ.get("TEST_REDIS_URL", "")
+    force_redis = bool(external_redis) and os.environ.get("TEST_FORCE_REDIS") == "true"
     monkeypatch.setenv("DATABASE_URL", db_url)
     monkeypatch.setenv("ANSWER_LOG_PATH", str(log_path))
+    monkeypatch.setenv("NOTIFICATIONS_LOG_PATH", str(notifications_log_path))
+    if external_redis:
+        monkeypatch.setenv("REDIS_URL", external_redis)
+        monkeypatch.setenv("CACHE_BACKEND", "auto")
+        monkeypatch.setenv("FORCE_REDIS", "true" if force_redis else "false")
+    else:
+        monkeypatch.setenv("REDIS_URL", "")
+        monkeypatch.setenv("CACHE_BACKEND", "memory")
+        monkeypatch.setenv("FORCE_REDIS", "false")
     monkeypatch.setenv("SECRET_KEY", "pytest-secret-key-0123456789abcdef")
     monkeypatch.setenv("HASH_ITERATIONS", "1000")
     monkeypatch.setenv("PASS_THRESHOLD", "0.7")
@@ -78,12 +90,18 @@ def settings_env(
 
     from app.config import get_settings
     from app.database import clear_database_caches
+    from app.services.cache import reset_cache
+    from app.services.metrics import reset_metrics
 
     get_settings.cache_clear()
     clear_database_caches()
+    reset_cache()
+    reset_metrics()
     yield log_path
     get_settings.cache_clear()
     clear_database_caches()
+    reset_cache()
+    reset_metrics()
 
 
 @pytest.fixture()

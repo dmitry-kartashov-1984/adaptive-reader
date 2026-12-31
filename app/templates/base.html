@@ -20,6 +20,7 @@
         <a class="nav-link {% if active == 'library' %}is-active{% endif %}" href="/library">Библиотека</a>
         {% if user.is_admin %}
         <a class="nav-link {% if active == 'admin' %}is-active{% endif %}" href="/admin">Контент</a>
+        <a class="nav-link {% if active == 'observability' %}is-active{% endif %}" href="/observability">Наблюдаемость</a>
         {% endif %}
         <span class="user-chip" title="Вы вошли как {{ user.login }}">
           <span class="user-dot" aria-hidden="true"></span>{{ user.login }}{% if user.is_admin %} · админ{% endif %}

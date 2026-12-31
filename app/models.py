@@ -9,12 +9,14 @@ from __future__ import annotations
 from datetime import datetime
 
 from sqlalchemy import (
+    JSON,
     Boolean,
     CheckConstraint,
     DateTime,
     Float,
     ForeignKey,
     Index,
+    Integer,
     SmallInteger,
     String,
     Text,
@@ -351,3 +353,168 @@ class FinalAnswer(Base):
 
     run: Mapped[FinalRun] = relationship(back_populates="answers")
     question: Mapped[Question] = relationship()
+
+
+class ContentState(Base):
+    """Версия контента для ключей кеша: одна строка с id=1, растёт при правках."""
+
+    __tablename__ = "content_state"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    version: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=1, server_default=text("1")
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow, server_default=func.now()
+    )
+
+
+class OutboxEvent(Base):
+    """Событие transactional outbox: создаётся в транзакции доменного изменения."""
+
+    __tablename__ = "outbox_events"
+    __table_args__ = (
+        UniqueConstraint("idempotency_key", name="uq_outbox_events_idempotency_key"),
+        CheckConstraint(
+            "state IN ('pending', 'processing', 'delivered', 'dlq')",
+            name="ck_outbox_events_state",
+        ),
+        CheckConstraint("attempts >= 0", name="ck_outbox_events_attempts_nonnegative"),
+        CheckConstraint("max_attempts >= 1", name="ck_outbox_events_max_attempts_positive"),
+        Index("ix_outbox_events_state_next_attempt", "state", "next_attempt_at"),
+        Index("ix_outbox_events_state_lease", "state", "lease_expires_at"),
+        Index("ix_outbox_events_aggregate", "aggregate_type", "aggregate_id"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    event_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    idempotency_key: Mapped[str] = mapped_column(String(160), nullable=False)
+    aggregate_type: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    aggregate_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    payload: Mapped[dict[str, object]] = mapped_column(JSON, nullable=False)
+    state: Mapped[str] = mapped_column(
+        String(16), nullable=False, default="pending", server_default=text("'pending'")
+    )
+    attempts: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    max_attempts: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=5, server_default=text("5")
+    )
+    next_attempt_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow
+    )
+    lease_expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    last_error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=utcnow,
+        onupdate=utcnow,
+        server_default=func.now(),
+    )
+    delivered_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+    deliveries: Mapped[list[NotificationDelivery]] = relationship(
+        back_populates="event",
+        cascade="all, delete-orphan",
+        order_by="NotificationDelivery.attempt",
+        lazy="selectin",
+    )
+
+
+class NotificationDelivery(Base):
+    """Попытка доставки уведомления; успешная доставка не более одной на событие."""
+
+    __tablename__ = "notification_deliveries"
+    __table_args__ = (
+        Index(
+            "uq_notification_deliveries_sent_event",
+            "outbox_event_id",
+            unique=True,
+            postgresql_where=text("status = 'sent'"),
+            sqlite_where=text("status = 'sent'"),
+        ),
+        CheckConstraint("attempt >= 1", name="ck_notification_deliveries_attempt_positive"),
+        CheckConstraint(
+            "status IN ('sent', 'failed')", name="ck_notification_deliveries_status"
+        ),
+        Index("ix_notification_deliveries_event_id", "outbox_event_id"),
+        Index("ix_notification_deliveries_delivered_at", "delivered_at"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    outbox_event_id: Mapped[int] = mapped_column(
+        ForeignKey("outbox_events.id", ondelete="CASCADE"), nullable=False
+    )
+    attempt: Mapped[int] = mapped_column(Integer, nullable=False)
+    channel: Mapped[str] = mapped_column(String(32), nullable=False, default="console")
+    recipient: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    status: Mapped[str] = mapped_column(String(16), nullable=False)
+    message_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow, server_default=func.now()
+    )
+    delivered_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+    event: Mapped[OutboxEvent] = relationship(back_populates="deliveries")
+
+
+class SliMinuteBucket(Base):
+    """Минутный бакет HTTP-запросов для долговременного расчёта SLI и бюджета ошибок."""
+
+    __tablename__ = "sli_minute_buckets"
+    __table_args__ = (
+        UniqueConstraint("bucket_start", name="uq_sli_minute_buckets_bucket_start"),
+        CheckConstraint("requests_total >= 0", name="ck_sli_minute_buckets_requests_nonnegative"),
+        CheckConstraint("errors_5xx >= 0", name="ck_sli_minute_buckets_errors_nonnegative"),
+        CheckConstraint(
+            "client_errors_4xx >= 0", name="ck_sli_minute_buckets_client_errors_nonnegative"
+        ),
+        CheckConstraint(
+            "latency_le_100_ms >= 0", name="ck_sli_minute_buckets_le100_nonnegative"
+        ),
+        CheckConstraint(
+            "latency_le_300_ms >= 0", name="ck_sli_minute_buckets_le300_nonnegative"
+        ),
+        CheckConstraint(
+            "latency_le_1000_ms >= 0", name="ck_sli_minute_buckets_le1000_nonnegative"
+        ),
+        CheckConstraint(
+            "latency_gt_1000_ms >= 0", name="ck_sli_minute_buckets_gt1000_nonnegative"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    bucket_start: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    requests_total: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    errors_5xx: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    client_errors_4xx: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    latency_le_100_ms: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    latency_le_300_ms: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    latency_le_1000_ms: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    latency_gt_1000_ms: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
