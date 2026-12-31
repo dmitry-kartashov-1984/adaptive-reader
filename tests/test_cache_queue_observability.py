@@ -119,7 +119,8 @@ def test_chapter_cache_hit_miss_and_invalidation(
     assert cached_again.headers["X-Cache"] == "HIT"
 
     stats = get_cache().stats()
-    assert stats["backend"] == "memory"
+    expected_backend = "redis" if TEST_REDIS_URL else "memory"
+    assert stats["backend"] == expected_backend
     assert stats["hits"] >= 2
     assert stats["misses"] >= 2
 
