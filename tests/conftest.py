@@ -57,6 +57,30 @@ def db_url(tmp_path_factory: pytest.TempPathFactory) -> str:
     return f"sqlite:///{path.as_posix()}"
 
 
+def _clear_external_redis_cache() -> None:
+    """Очищает ключи кеша в тестовом Redis перед/после теста."""
+
+    url = os.environ.get("TEST_REDIS_URL", "")
+    if not url:
+        return
+    try:
+        import redis
+
+        client = redis.Redis.from_url(
+            url,
+            decode_responses=True,
+            socket_timeout=1.0,
+            socket_connect_timeout=1.0,
+        )
+        prefix = os.environ.get("CACHE_KEY_PREFIX", "ar:cache")
+        keys = list(client.scan_iter(match=f"{prefix}:*"))
+        if keys:
+            client.delete(*keys)
+        client.close()
+    except Exception:  # noqa: BLE001 - очистка тестового Redis не должна ронять фикстуру
+        pass
+
+
 @pytest.fixture(autouse=True)
 def settings_env(
     tmp_path: Path,
@@ -93,6 +117,7 @@ def settings_env(
     from app.services.cache import reset_cache
     from app.services.metrics import reset_metrics
 
+    _clear_external_redis_cache()
     get_settings.cache_clear()
     clear_database_caches()
     reset_cache()
@@ -102,6 +127,7 @@ def settings_env(
     clear_database_caches()
     reset_cache()
     reset_metrics()
+    _clear_external_redis_cache()
 
 
 @pytest.fixture()

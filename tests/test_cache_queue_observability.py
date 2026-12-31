@@ -285,7 +285,8 @@ def test_finalization_creates_outbox_event_and_delivers(
     assert funnel["registered"]["count"] == 1
     assert funnel["completed_final_test"]["count"] == 1
     assert funnel["passed_final_test"]["count"] == 1
-    assert report["cache"]["backend"] == "memory"
+    expected_backend = "redis" if TEST_REDIS_URL else "memory"
+    assert report["cache"]["backend"] == expected_backend
 
     chapter_read = client.get(f"/api/chapters/{chapter_id}", headers=headers)
     assert chapter_read.status_code == 200, chapter_read.text
