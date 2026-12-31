@@ -1,10 +1,10 @@
 # Адаптивное чтение
 
-[![CI/CD pipeline](../../actions/workflows/pipeline.yml/badge.svg?branch=main)](../../actions/workflows/pipeline.yml)
+[![CI/CD pipeline](https://github.com/dmitry-kartashov-1984/adaptive-reader/actions/workflows/pipeline.yml/badge.svg?branch=main)](https://github.com/dmitry-kartashov-1984/adaptive-reader/actions/workflows/pipeline.yml)
 
 Учебное веб-приложение на Python: пользователь читает главу из двух параграфов, проходит поэтапные тесты по абзацам с повторами при непрохождении порога, затем выходной тест из 12 вопросов с таймером 15 минут на первом проходе. В конце строится цветовая карта итераций, таблицы и графики, включая коэффициент корреляции успеваемости и числа попыток.
 
-> Бейдж использует относительную ссылку GitHub Actions и начинает отображаться после первого push в `main`. Если репозиторий переименован или нужен абсолютный адрес, замените ссылку на `https://github.com/<owner>/<repo>/actions/workflows/pipeline.yml/badge.svg`.
+Репозиторий проекта: <https://github.com/dmitry-kartashov-1984/adaptive-reader>.
 
 ## Возможности
 
@@ -206,11 +206,8 @@ Dockerfile, docker-compose.yml (db, redis, app, worker), render.yaml, requiremen
 ## Публикация репозитория
 
 ```bash
-git init -b main
-git add .
-git commit -m "feat: adaptive reading and testing web app"
-git remote add origin https://github.com/<owner>/adaptive-reader.git
+git remote add origin https://github.com/dmitry-kartashov-1984/adaptive-reader.git
 git push -u origin main
 ```
 
-После push проверьте, что репозиторий публичный, а workflow зелёный; при необходимости добавьте секрет `RENDER_DEPLOY_HOOK` в Settings → Secrets and variables → Actions.
+Репозиторий опубликован: <https://github.com/dmitry-kartashov-1984/adaptive-reader>. После push проверьте, что workflow зелёный; при необходимости добавьте секрет `RENDER_DEPLOY_HOOK` в Settings → Secrets and variables → Actions.
