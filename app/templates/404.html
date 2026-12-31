@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Страница не найдена · Адаптивное чтение{% endblock %}
+{% block content %}
+<div class="container page-container">
+  <section class="state-card">
+    <p class="eyebrow">Ошибка 404</p>
+    <h1>Страница не найдена</h1>
+    <p class="lead">{{ message or "Такой страницы нет или у вас нет к ней доступа." }}</p>
+    <a class="btn btn-primary" href="/library">В библиотеку</a>
+  </section>
+</div>
+{% endblock %}

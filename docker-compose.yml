@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: adaptive_reader
+      POSTGRES_USER: adaptive
+      POSTGRES_PASSWORD: adaptive
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U adaptive -d adaptive_reader"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://adaptive:adaptive@db:5432/adaptive_reader
+      SECRET_KEY: ${SECRET_KEY:-local-docker-only-change-me-please-32chars}
+      ENVIRONMENT: development
+      COOKIE_SECURE: "false"
+      HASH_ITERATIONS: "120000"
+      ANSWER_LOG_PATH: /app/logs/answers.jsonl
+      ADMIN_LOGIN: ${ADMIN_LOGIN:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      - applogs:/app/logs
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  applogs:

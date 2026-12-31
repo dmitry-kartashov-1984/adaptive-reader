@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: adaptive-reader
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    preDeployCommand: alembic upgrade head
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: adaptive-reader-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ENVIRONMENT
+        value: production
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: ADMIN_LOGIN
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ANSWER_LOG_PATH
+        value: /opt/render/project/src/logs/answers.jsonl
+
+databases:
+  - name: adaptive-reader-db
+    databaseName: adaptive_reader
+    user: adaptive_reader
+    plan: free

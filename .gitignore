@@ -1,0 +1,33 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Инструменты и кеши
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Секреты и локальная конфигурация
+.env
+.env.local
+.env.*.local
+
+# Локальные базы данных и данные
+*.db
+*.sqlite
+*.sqlite3
+data/
+logs/
+test_artifacts/
+
+# Служебные файлы
+.office-verify/
+.idea/
+.vscode/

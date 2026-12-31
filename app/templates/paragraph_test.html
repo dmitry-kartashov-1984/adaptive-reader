@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Тест параграфа {{ paragraph_position }} · Адаптивное чтение{% endblock %}
+{% block content %}
+<div class="container page-container">
+  <div id="paragraph-app" data-chapter-id="{{ chapter_id }}" data-paragraph-id="{{ paragraph_id }}" data-position="{{ paragraph_position }}" aria-live="polite">
+    <div class="skeleton-card"></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/paragraph_test.js"></script>
+{% endblock %}

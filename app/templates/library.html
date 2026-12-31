@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Библиотека глав · Адаптивное чтение{% endblock %}
+{% block content %}
+<div class="container page-container">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Библиотека</p>
+      <h1>Главы для адаптивного чтения</h1>
+      <p class="lead">Выберите главу. Сначала прочитайте текст, затем пройдите тесты по параграфам и выходной тест.</p>
+    </div>
+  </header>
+  <div id="library-root" class="library-root" aria-live="polite">
+    <div class="skeleton-card"></div>
+    <div class="skeleton-card"></div>
+  </div>
+  <nav id="library-pagination" class="pagination" aria-label="Страницы списка глав"></nav>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/library.js"></script>
+{% endblock %}

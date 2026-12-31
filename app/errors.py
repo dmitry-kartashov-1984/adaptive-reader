@@ -1,0 +1,12 @@
+"""Доменные ошибки, единообразно превращаемые в JSON-ответы."""
+
+from __future__ import annotations
+
+
+class DomainError(Exception):
+    """Ошибка бизнес-правила с HTTP-статусом и понятным сообщением."""
+
+    def __init__(self, status_code: int, detail: str) -> None:
+        super().__init__(detail)
+        self.status_code = status_code
+        self.detail = detail

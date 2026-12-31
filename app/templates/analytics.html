@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Аналитика · Адаптивное чтение{% endblock %}
+{% block content %}
+<div class="container page-container">
+  <div id="analytics-app" data-chapter-id="{{ chapter_id }}" aria-live="polite">
+    <div class="skeleton-card"></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/analytics.js"></script>
+{% endblock %}

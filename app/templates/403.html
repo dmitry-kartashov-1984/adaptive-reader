@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Доступ запрещён · Адаптивное чтение{% endblock %}
+{% block content %}
+<div class="container page-container">
+  <section class="state-card">
+    <p class="eyebrow">Ошибка 403</p>
+    <h1>Доступ ограничен</h1>
+    <p class="lead">{{ message or "У вас недостаточно прав для этого раздела." }}</p>
+    <a class="btn btn-primary" href="/library">В библиотеку</a>
+  </section>
+</div>
+{% endblock %}

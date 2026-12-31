@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Управление контентом · Адаптивное чтение{% endblock %}
+{% block content %}
+<div class="container page-container">
+  <div id="admin-app" aria-live="polite">
+    <div class="skeleton-card"></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/admin.js"></script>
+{% endblock %}

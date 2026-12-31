@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Адаптивное чтение: поэтапные тесты по абзацам, выходной тест и аналитика обучения.">
+  <title>{% block title %}Адаптивное чтение{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{{ '/library' if user else '/login' }}" aria-label="Адаптивное чтение — на главную">
+        <span class="brand-mark" aria-hidden="true">АЧ</span>
+        <span class="brand-text">Адаптивное чтение</span>
+      </a>
+      {% if user %}
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a class="nav-link {% if active == 'library' %}is-active{% endif %}" href="/library">Библиотека</a>
+        {% if user.is_admin %}
+        <a class="nav-link {% if active == 'admin' %}is-active{% endif %}" href="/admin">Контент</a>
+        {% endif %}
+        <span class="user-chip" title="Вы вошли как {{ user.login }}">
+          <span class="user-dot" aria-hidden="true"></span>{{ user.login }}{% if user.is_admin %} · админ{% endif %}
+        </span>
+        <button class="btn btn-ghost btn-small" id="logout-btn" type="button">Выйти</button>
+      </nav>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="page-shell">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Адаптивное чтение · учебный проект на FastAPI</span>
+      <span>Поэтапный тест · выходной тест · аналитика</span>
+    </div>
+  </footer>
+
+  <script src="/static/js/common.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

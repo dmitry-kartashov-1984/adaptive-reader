@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ chapter_title }} · Адаптивное чтение{% endblock %}
+{% block content %}
+<div class="container page-container">
+  <div id="chapter-app" data-chapter-id="{{ chapter_id }}" aria-live="polite">
+    <div class="skeleton-card"></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/chapter.js"></script>
+{% endblock %}

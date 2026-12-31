@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Регистрация · Адаптивное чтение{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+{% block content %}
+<section class="auth-shell container">
+  <div class="auth-aside">
+    <p class="eyebrow">Новый пользователь</p>
+    <h1>Логин создаётся автоматически из номера группы и номера в списке.</h1>
+    <p class="auth-lead">Укажите номер группы, свою позицию в списке группы и пароль. Пароль сохраняется на сервере только в виде криптографического хеша.</p>
+    <div class="auth-note">
+      <strong>Пример.</strong> Группа «ИС-21», номер в списке «5» → логин <code>ИС-21-05</code>.
+    </div>
+  </div>
+  <div class="auth-card">
+    <p class="eyebrow">Регистрация</p>
+    <h2>Создать аккаунт</h2>
+    <form id="register-form" class="form-stack" novalidate>
+      <div class="field-row">
+        <label class="field">
+          <span>Номер группы</span>
+          <input id="group_no" name="group_no" type="text" maxlength="20" placeholder="ИС-21" autocomplete="off" required>
+        </label>
+        <label class="field field-narrow">
+          <span>№ в списке</span>
+          <input id="list_no" name="list_no" type="number" min="1" max="100" step="1" placeholder="5" required>
+        </label>
+      </div>
+      <div class="login-preview">Ваш логин: <code id="login-preview">—</code></div>
+      <label class="field">
+        <span>Пароль</span>
+        <input id="password" name="password" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="Не короче 6 символов" required>
+      </label>
+      <div id="form-error" class="alert alert-error" hidden></div>
+      <button class="btn btn-primary btn-block" type="submit">Зарегистрироваться</button>
+    </form>
+    <p class="auth-switch">Уже есть аккаунт? <a href="/login">Войти</a></p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/auth.js"></script>
+{% endblock %}

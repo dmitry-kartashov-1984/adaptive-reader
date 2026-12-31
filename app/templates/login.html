@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Вход · Адаптивное чтение{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+{% block content %}
+<section class="auth-shell container">
+  <div class="auth-aside">
+    <p class="eyebrow">Учебная платформа</p>
+    <h1>Читайте. Отвечайте. Возвращайтесь к сложному.</h1>
+    <p class="auth-lead">Глава делится на два параграфа. После каждого — вопросы по абзацам с нарастающей сложностью. Если порог не пройден, абзац возвращается, пока вы не справитесь или не решите двигаться дальше.</p>
+    <ul class="feature-list">
+      <li><span>01</span> Поэтапный тест по абзацам с повторами</li>
+      <li><span>02</span> Выходной тест из 12 вопросов и таймер 15 минут</li>
+      <li><span>03</span> Цветовая карта итераций, графики и корреляция</li>
+    </ul>
+  </div>
+  <div class="auth-card">
+    <p class="eyebrow">Личный кабинет</p>
+    <h2>Вход в систему</h2>
+    <p class="muted">Логин состоит из номера группы и номера в списке, например <code>ИС-21-05</code>.</p>
+    <form id="login-form" class="form-stack" novalidate>
+      <label class="field">
+        <span>Логин</span>
+        <input id="login" name="login" type="text" autocomplete="username" placeholder="ИС-21-05" required>
+      </label>
+      <label class="field">
+        <span>Пароль</span>
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Введите пароль" required>
+      </label>
+      <div id="form-error" class="alert alert-error" hidden></div>
+      <button class="btn btn-primary btn-block" type="submit">Войти</button>
+    </form>
+    <p class="auth-switch">Ещё нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/auth.js"></script>
+{% endblock %}
